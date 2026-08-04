@@ -32,28 +32,29 @@ func main() {
 		return
 	}
 
-	fmt.Printf("Old Input : %s\n", input)
-	// newinput := strings.TrimSpace(input)
-	input = strings.ReplaceAll(input, " ", "")
-	array := strings.Split(input, ",")
-	sanitizedArray := RemoveEmptyValueArray(array)
+	input, array := SplitCleanInput(input)
 
-	fmt.Printf("Replaced input are : %s\n", input)
-	fmt.Printf("Arrayed input are : %v\n", sanitizedArray)
-	fmt.Printf("Length input are : %v\n", len(sanitizedArray))
+	sanitizedArray := RemoveEmptyValueArray(array)
 
 	var evenArray []int
 
-	newFunction(sanitizedArray, &evenArray)
-	fmt.Printf("Arrayed evenArr are : %v\n", evenArray)
+	SanitizeArray(sanitizedArray, &evenArray)
+
 	var total int
 	for _, v := range evenArray {
 		total += v
 	}
+
 	fmt.Printf("Total without using goroutines: %v\n", total)
 }
 
-func newFunction(sanitizedArray []string, evenArray *[]int) {
+func SplitCleanInput(input string) (string, []string) {
+	input = strings.ReplaceAll(input, " ", "")
+	array := strings.Split(input, ",")
+	return input, array
+}
+
+func SanitizeArray(sanitizedArray []string, evenArray *[]int) {
 	for _, v := range sanitizedArray {
 		vint, err := strconv.Atoi(v)
 		if err != nil {
