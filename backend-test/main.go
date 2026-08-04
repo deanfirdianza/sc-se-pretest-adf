@@ -7,14 +7,74 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 const (
 	FLOAT_EXCEPTION string = "Float number is prohibited"
 	CHAR_EXCEPTION  string = "Character is prohibited"
+	RECEIVE_INPUT   bool   = false
+	WORKER_COUNT    int    = 3
 )
 
+var EvenArray []int
+
 func main() {
+	if RECEIVE_INPUT {
+		ok := ReceiveInputProcess()
+		if !ok {
+			return
+		}
+		var total int
+		for _, v := range EvenArray {
+			total += v
+		}
+
+		fmt.Printf("Total without using goroutines: %v\n", total)
+		return
+	}
+
+	EvenArray = []int{10, 1, 10, 10, 10, 10, 10, 10, 10, 10}
+	var numbers = make(chan int)
+	var result = make(chan int)
+	var wg sync.WaitGroup
+	for i := 1; i <= WORKER_COUNT; i++ {
+		wg.Add(1)
+		go worker(i, numbers, result, &wg)
+	}
+	go func() {
+		for _, v := range EvenArray {
+			if v%2 == 0 {
+				numbers <- v
+			}
+		}
+		close(numbers)
+	}()
+
+	go func() {
+		wg.Wait()
+		close(result)
+	}()
+
+	var total int
+	for r := range result {
+		total += r
+	}
+
+	fmt.Printf("Total : %d\n", total)
+
+}
+
+func worker(id int, numbers <-chan int, result chan<- int, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for num := range numbers {
+		// fmt.Printf("worker %d add num %d \n", id, num)
+		result <- num
+	}
+	// fmt.Printf("EOF worker %d\n", id)
+}
+
+func ReceiveInputProcess() bool {
 	fmt.Printf("This is a program to sum all even int number that you'll provide\n")
 	fmt.Printf("Rules : no float number, no char, only accept number divided by commas\n")
 
@@ -29,23 +89,14 @@ func main() {
 
 	valid := ValidateRules(input)
 	if !valid {
-		return
+		return false
 	}
 
 	input, array := SplitCleanInput(input)
 
 	sanitizedArray := RemoveEmptyValueArray(array)
-
-	var evenArray []int
-
-	SanitizeArray(sanitizedArray, &evenArray)
-
-	var total int
-	for _, v := range evenArray {
-		total += v
-	}
-
-	fmt.Printf("Total without using goroutines: %v\n", total)
+	SanitizeArray(sanitizedArray, &EvenArray)
+	return true
 }
 
 func SplitCleanInput(input string) (string, []string) {
