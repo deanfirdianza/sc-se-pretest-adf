@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -38,8 +39,30 @@ func main() {
 	sanitizedArray := RemoveEmptyValueArray(array)
 
 	fmt.Printf("Replaced input are : %s\n", input)
-	fmt.Printf("arrayed input are : %v\n", sanitizedArray)
-	fmt.Printf("length input are : %v\n", len(sanitizedArray))
+	fmt.Printf("Arrayed input are : %v\n", sanitizedArray)
+	fmt.Printf("Length input are : %v\n", len(sanitizedArray))
+
+	var evenArray []int
+
+	newFunction(sanitizedArray, &evenArray)
+	fmt.Printf("Arrayed evenArr are : %v\n", evenArray)
+	var total int
+	for _, v := range evenArray {
+		total += v
+	}
+	fmt.Printf("Total without using goroutines: %v\n", total)
+}
+
+func newFunction(sanitizedArray []string, evenArray *[]int) {
+	for _, v := range sanitizedArray {
+		vint, err := strconv.Atoi(v)
+		if err != nil {
+			fmt.Printf("Error convert string to int : %s\n", err.Error())
+		}
+		if vint%2 == 0 {
+			*evenArray = append(*evenArray, vint)
+		}
+	}
 }
 
 func ValidateRules(input string) bool {
