@@ -3,13 +3,15 @@ import { SquareComponent } from './Square'
 interface ChessBoard {
     numRow: number;
     numCol: number;
+    knightPosition?: { row: number; col: number };
 }
 
-export function BoardComponent({ numRow, numCol }: ChessBoard) {
+export function BoardComponent({ numRow, numCol, knightPosition = { row: 0, col: 0 } }: ChessBoard) {
     const squares = [];
     for (let r = 0; r < numRow; r++) {
         for (let c = 0; c < numCol; c++) {
-            squares.push(<SquareComponent key={`r${r}c${c}`} row={r} col={c} />)
+            const isKnightPos = r === knightPosition.row && c === knightPosition.col;
+            squares.push(<SquareComponent key={`r${r}c${c}`} row={r} col={c} hasKnight={isKnightPos} />)
         }
     }
     return (
