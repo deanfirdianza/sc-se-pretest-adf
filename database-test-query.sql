@@ -210,7 +210,7 @@ INSERT INTO user_books (user_id, book_id, borrow_date, due_date, return_date, pe
 
 -- Task
 -- 1. Buatlah ERD dari requirement diatas
--- jawaban : ada di database-test.md
+-- jawaban : ada di database-test.md dan di database-test-erd.png
 
 -- 2. Tampilkan daftar buku yang tidak pernah dipinjam di oleh siapapun. Expected output seperti dibawah
 -- jawaban :
