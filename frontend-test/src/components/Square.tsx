@@ -1,13 +1,29 @@
+import { useState } from 'react';
+
 interface SquareTiles {
     row: number;
     col: number;
     hasKnight?: boolean;
+    isValidTile?: boolean;
+    onClick?: () => void;
 }
 
-export function SquareComponent({ row, col, hasKnight }: SquareTiles) {
+export function isValidKnightMove(from: { row: number, col: number }, to: { row: number, col: number }): boolean {
+    const diffRow = Math.abs(from.row - to.row);
+    const diffCol = Math.abs(from.col - to.col);
+    return (diffRow === 1 && diffCol === 2) || (diffRow === 2 && diffCol === 1);
+}
+
+export function SquareComponent({ row, col, hasKnight, isValidTile, onClick }: SquareTiles) {
+    const [isHovered, setIsHovered] = useState(false);
     const isEvenSquare = (row + col) % 2 == 0;
-    const backgroundColor = isEvenSquare ? '#000000ff' : '#ffffffff';
+    // const []
+    let backgroundColor = isEvenSquare ? '#000000ff' : '#ffffffff';
     const textColor = '#c21818ff';
+
+    if (isHovered && !isValidTile && !hasKnight) {
+        backgroundColor = '#c21818ff';
+    }
     return (
         <div
             style={{
@@ -22,7 +38,11 @@ export function SquareComponent({ row, col, hasKnight }: SquareTiles) {
                 justifyContent: 'center',
                 alignItems: 'center',
                 display: 'flex',
+                cursor: 'pointer'
             }}
+            onClick={() => onClick()}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
         >
             {hasKnight ? 'K' : null}
         </div>
