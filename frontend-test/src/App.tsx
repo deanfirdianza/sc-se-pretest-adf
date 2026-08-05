@@ -1,6 +1,19 @@
 import { BoardComponent } from "@/components/Board";
+import { useState } from "react";
 
 export default function App() {
+  const [rowInput, setNumRow] = useState<number>(8);
+  const [colInput, setNumCol] = useState<number>(8);
+
+  const [gridSize, setGridSize] = useState({ numRow: 8, numCol: 8 })
+
+  const handleGenerateBoard = () => {
+    setGridSize({
+      numRow: rowInput,
+      numCol: colInput
+    })
+  }
+
   return (
     <div style={{ padding: '2rem', fontFamily: 'sans-serif', textAlign: 'center' }}>
       <h1>Chess Lonely Knight</h1>
@@ -26,13 +39,13 @@ export default function App() {
           }
         }>
           <span>Row</span>
-          <input type="number" min={0} defaultValue={8} />
+          <input type="number" min={0} defaultValue={8} value={rowInput} onChange={(e) => setNumRow(parseInt(e.target.value))} />
           <span>Column</span>
-          <input type="number" min={0} defaultValue={8} />
+          <input type="number" min={0} defaultValue={8} value={colInput} onChange={(e) => setNumCol(parseInt(e.target.value))} />
         </div>
-        <button style={{ whiteSpace: "pre-line" }}>{"Generate\nBoard"}</button>
+        <button onClick={handleGenerateBoard} style={{ whiteSpace: "pre-line" }}>{"Generate\nBoard"}</button>
       </div>
-      <BoardComponent numRow={8} numCol={8} />
+      <BoardComponent numRow={gridSize.numRow} numCol={gridSize.numCol} />
     </div>
   );
 }
