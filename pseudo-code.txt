@@ -1,30 +1,23 @@
 FUNCTION findMaxInMin(arr, subSize)
     SET lastIndexToSearch TO LENGTH(arr) - subSize
-    SET subsets TO EMPTY LIST
 
-    // 1. Membagi array utama menjadi sub-array berukuran subSize
+    SET minValue TO EMPTY
+    SET maxOfMin TO NEGATIVE_INFINITY
+
+    // Check last index dari total string
     FOR i FROM 0 TO lastIndexToSearch DO
-        SET tempSubset TO SLICE arr FROM i TO (i + subSize - 1)
-        APPEND tempSubset TO subsets
-    END FOR
-
-    // 2. Mencari nilai minimum (minVal) dari setiap sub-array
-    SET minArray TO EMPTY LIST
-    FOR EACH subArray IN subsets DO
-        SET minVal TO subArray[0]
-        FOR EACH val IN subArray DO
-            IF val < minVal THEN
-                SET minVal TO val
+        SET minValue TO arr[i]
+        SET lastIndexSubset TO i + subSize - 1 // Create a filtering scope
+        
+        // Iterate through the filtered scope to find the minimum value
+        FOR j FROM i TO lastIndexSubset DO
+            IF arr[j] < minValue THEN
+                SET minValue TO arr[j]
             END IF
         END FOR
-        APPEND minVal TO minArray
-    END FOR
-
-    // 3. Mencari nilai maksimum dari seluruh nilai minimum yang didapat
-    SET maxOfMin TO minArray[0]
-    FOR EACH val IN minArray DO
-        IF val > maxOfMin THEN
-            SET maxOfMin TO val
+        
+        IF minValue > maxOfMin THEN
+            SET maxOfMin TO minValue
         END IF
     END FOR
 
